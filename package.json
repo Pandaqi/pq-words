@@ -1,0 +1,70 @@
+{
+  "name": "@pandaqi/pq-words",
+  "version": "1.0.0",
+  "description": "Pandaqi word lists (~11,000 English words by type, difficulty and category) plus a small query library.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Pandaqi",
+  "homepage": "https://github.com/Pandaqi/pq-words#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pandaqi/pq-words.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Pandaqi/pq-words/issues"
+  },
+  "keywords": [
+    "words",
+    "word-list",
+    "dictionary",
+    "word-games",
+    "generator",
+    "english",
+    "pandaqi"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./auto": {
+      "types": "./dist/auto.d.ts",
+      "default": "./dist/auto.js"
+    },
+    "./global": {
+      "types": "./dist/global.d.ts",
+      "default": "./dist/global.js"
+    },
+    "./package.json": "./package.json",
+    "./*.js": "./dist/*.js",
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
+  "files": [
+    "dist",
+    "words",
+    "lib-pqWords.json",
+    "README.md",
+    "LICENSE.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "bun run scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepublishOnly": "bun run build",
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vitepress": "^1.6.4"
+  }
+}

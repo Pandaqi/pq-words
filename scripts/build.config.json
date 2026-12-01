@@ -1,0 +1,5 @@
+{
+    "name": "@pandaqi/pq-words",
+    "bundle": "pq-words.global.js",
+    "static": []
+}

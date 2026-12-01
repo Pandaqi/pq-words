@@ -1,3 +1,20 @@
+## Install
+
+```bash
+bun add @pandaqi/pq-words
+```
+
+```js
+import { PandaqiWords } from "@pandaqi/pq-words";
+
+const words = new PandaqiWords();
+await words.loadWithParams({ path: "/words", useAll: true });
+```
+
+The word lists ship with the package (`words/` and `lib-pqWords.json`); copy them to whatever folder
+you serve and point `path` at it. `import "@pandaqi/pq-words/auto"` gives you a ready-made
+`globalThis.PQ_WORDS` singleton instead.
+
 I made a thing! One that others might like as well: a library of **word lists**. Use them for word games. Use them to quickly prototype new ideas or generate random words / concepts for inspiration. Use them for a spelling contest. Use them however you like!
 
 You can see it in effect in a game like [That's Amorphe](https://pandaqi.com/thats-amorphe). On the website, you can generate a PDF with word cards, which you can print and use for playing. Those words are, obviously, drawn directly from these word lists.
