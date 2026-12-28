@@ -1,14 +1,12 @@
 name: Release
 
 # Manual release: bumps the version, commits and tags it, publishes to npm, and opens a GitHub
-# release with the standalone browser bundle attached.
+# release. Nothing else releases: pushing to main never publishes. Run it from
+# Actions -> Release -> Run workflow, on the default branch.
 #
 # One-time setup, in this repository: Settings -> Secrets and variables -> Actions -> New repository
-# secret named `NPM_TOKEN`. A granular npm access token with "Read and write" on @pandaqi/pq-words is
+# secret named `NPM_TOKEN`. A granular npm access token with "Read and write" on this package is
 # enough (npm -> Access Tokens -> Generate New Token -> Granular).
-#
-# Nothing else releases: pushing to main never publishes. Run it from Actions -> Release -> Run
-# workflow, on the default branch.
 
 on:
   workflow_dispatch:
@@ -65,10 +63,13 @@ jobs:
             bun install
           fi
 
-      # Build first: the IIFE bundle step resolves the whole library again, so a broken import stops
-      # the run before anything is tagged.
       - name: Build
-        run: bun run build
+        run: |
+          if jq -e '.scripts.build' package.json > /dev/null; then
+            bun run build
+          else
+            echo "No build script; publishing the package as it is."
+          fi
 
       # A package that is not on npm yet publishes the version already in package.json, so the first
       # release is v1.0.0 instead of skipping to 1.0.1; every later run bumps.
@@ -123,7 +124,8 @@ jobs:
       - name: Push the version commit and tag
         run: git push origin HEAD --follow-tags
 
-      # `prepublishOnly` rebuilds from the bumped sources, so the tarball always matches the tag.
+      # `prepublishOnly` rebuilds from the bumped sources where a package defines it, so the tarball
+      # always matches the tag.
       - name: Publish to npm
         run: npm publish
         env:
@@ -133,7 +135,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v${{ steps.version.outputs.version }}" \
-            --title "v${{ steps.version.outputs.version }}" \
-            --generate-notes \
-            "dist/pq-words.global.js#Browser bundle (IIFE): globalThis.PQ_WORDS"
+          VERSION="${{ steps.version.outputs.version }}"
+          ASSETS=()
+          for file in dist/*.global.js; do
+            if [ -e "$file" ]; then ASSETS+=("$file"); fi
+          done
+
+          if [ ${#ASSETS[@]} -gt 0 ]; then
+            gh release create "v$VERSION" \
+              --title "v$VERSION" \
+              --generate-notes \
+              "${ASSETS[@]}"
+          else
+            gh release create "v$VERSION" \
+              --title "v$VERSION" \
+              --generate-notes
+          fi
