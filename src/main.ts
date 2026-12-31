@@ -1,6 +1,6 @@
-import WordMetadata from "./wordMetadata";
-import WordData from "./wordData";
-import WordDataList from "./wordDataList";
+import WordMetadata from "./core/wordMetadata";
+import WordData from "./core/wordData";
+import WordDataList from "./core/wordDataList";
 
 const CATEGORIES =
 {
